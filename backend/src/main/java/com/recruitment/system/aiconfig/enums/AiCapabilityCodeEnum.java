@@ -1,0 +1,14 @@
+package com.recruitment.system.aiconfig.enums;
+
+public enum AiCapabilityCodeEnum {
+    TALENT_PROFILE,
+    RESUME_SCREENING,
+    SALARY_BAND,
+    INTERVIEW_QUESTION,
+    INTERVIEW_EVALUATION,
+    EXAM_PAPER,
+    EXAM_SUBJECTIVE_EVALUATION,
+    ATTENDANCE_ANALYSIS,
+    PERFORMANCE_ANALYSIS
+}
+

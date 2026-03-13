@@ -1,0 +1,19 @@
+{
+  "candidateName": "王明",
+  "education": "BACHELOR",
+  "workYears": 6,
+  "currentTitle": "高级后端工程师",
+  "skills": [
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Redis",
+    "Kafka"
+  ],
+  "projectHighlights": [
+    "主导SaaS订单模块重构",
+    "推动接口P99优化40%",
+    "参与微服务治理与稳定性建设"
+  ]
+}
+

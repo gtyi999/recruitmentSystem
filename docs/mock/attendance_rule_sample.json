@@ -1,0 +1,17 @@
+{
+  "ruleName": "标准工作日规则",
+  "shiftName": "标准班",
+  "shiftStartTime": "09:00:00",
+  "shiftEndTime": "18:00:00",
+  "restMinutes": 60,
+  "graceLateMinutes": 10,
+  "graceEarlyLeaveMinutes": 10,
+  "statusMapping": {
+    "NORMAL": "在容忍范围内",
+    "LATE": "超出迟到容忍分钟",
+    "EARLY_LEAVE": "超出早退容忍分钟",
+    "ABSENT": "无有效打卡且无请假",
+    "LEAVE": "存在审批通过的请假记录"
+  }
+}
+

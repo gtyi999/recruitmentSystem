@@ -1,0 +1,21 @@
+﻿CREATE TABLE IF NOT EXISTS salary_industry_reference (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    tenant_id BIGINT NOT NULL,
+    industry_code VARCHAR(64) NOT NULL,
+    industry_name VARCHAR(128) NOT NULL,
+    experience_min_years INT NOT NULL,
+    experience_max_years INT NOT NULL,
+    reference_salary_low DECIMAL(12,2) NOT NULL,
+    reference_salary_median DECIMAL(12,2) NOT NULL,
+    reference_salary_high DECIMAL(12,2) NOT NULL,
+    currency VARCHAR(16) NOT NULL DEFAULT 'CNY',
+    data_source VARCHAR(128) NULL,
+    effective_date DATE NULL,
+    created_by VARCHAR(64) NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_by VARCHAR(64) NOT NULL,
+    updated_at DATETIME NOT NULL,
+    deleted TINYINT(1) NOT NULL DEFAULT 0,
+    UNIQUE KEY uk_salary_industry_ref (tenant_id, industry_code, experience_min_years, experience_max_years, deleted),
+    INDEX idx_salary_industry_lookup (tenant_id, industry_code, deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Industry salary reference';

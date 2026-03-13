@@ -1,0 +1,26 @@
+[
+  {
+    "questionNo": 1,
+    "questionType": "SINGLE_CHOICE",
+    "questionStem": "Spring Bean 默认作用域是？",
+    "options": ["singleton", "prototype", "request", "session"],
+    "correctAnswer": ["singleton"],
+    "questionScore": 10
+  },
+  {
+    "questionNo": 2,
+    "questionType": "MULTIPLE_CHOICE",
+    "questionStem": "下列哪些属于缓存穿透治理方案？",
+    "options": ["布隆过滤器", "空值缓存", "只扩容不优化", "参数校验"],
+    "correctAnswer": ["布隆过滤器", "空值缓存", "参数校验"],
+    "questionScore": 15
+  },
+  {
+    "questionNo": 3,
+    "questionType": "SCENARIO_ANALYSIS",
+    "questionStem": "某核心接口P99延迟升高，请给出排查方案与优化路径。",
+    "referenceAnswer": "先观测后定位：流量/线程池/DB/缓存/下游依赖，给出短中长期治理。",
+    "questionScore": 40
+  }
+]
+

@@ -1,0 +1,24 @@
+[
+  {
+    "questionNo": 1,
+    "questionCategory": "BASIC",
+    "questionText": "请介绍你最近一个Java后端项目的核心职责。",
+    "expectedPoints": ["角色边界", "关键产出", "技术栈"],
+    "sourceType": "AI"
+  },
+  {
+    "questionNo": 2,
+    "questionCategory": "PROFESSIONAL",
+    "questionText": "Spring Boot 应用在高并发场景下如何做性能优化？",
+    "expectedPoints": ["线程池", "缓存", "数据库优化", "限流熔断"],
+    "sourceType": "AI"
+  },
+  {
+    "questionNo": 3,
+    "questionCategory": "PROJECT_EXPERIENCE",
+    "questionText": "描述一次你主导的线上故障排查和恢复过程。",
+    "expectedPoints": ["定位方法", "根因分析", "复盘改进"],
+    "sourceType": "AI"
+  }
+]
+

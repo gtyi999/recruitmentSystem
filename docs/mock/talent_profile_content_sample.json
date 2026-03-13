@@ -1,0 +1,31 @@
+{
+  "targetPosition": "高级Java工程师",
+  "educationRequirement": "本科及以上",
+  "majorRequirement": "计算机相关专业",
+  "workYearsRequirement": "3-8年",
+  "industryBackgroundRequirement": "SaaS / 企业服务",
+  "projectExperienceRequirement": "有高并发系统和业务模块Owner经验",
+  "coreSkills": [
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Redis",
+    "MQ"
+  ],
+  "plusItems": [
+    "SaaS平台经验",
+    "高并发治理",
+    "跨团队协作能力"
+  ],
+  "vetoItems": [
+    "简历造假",
+    "频繁短期跳槽且无合理说明"
+  ],
+  "softSkills": [
+    "沟通",
+    "执行力",
+    "Owner意识"
+  ],
+  "profileSummary": "关注工程实践与交付能力，强调核心技术栈匹配与稳定性治理经验。"
+}
+

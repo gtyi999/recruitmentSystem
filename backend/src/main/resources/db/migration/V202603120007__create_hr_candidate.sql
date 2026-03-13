@@ -1,0 +1,22 @@
+﻿CREATE TABLE IF NOT EXISTS hr_candidate (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    tenant_id BIGINT NOT NULL,
+    candidate_name VARCHAR(100) NOT NULL,
+    gender VARCHAR(16) NULL,
+    phone VARCHAR(32) NULL,
+    email VARCHAR(128) NULL,
+    source_channel VARCHAR(64) NULL,
+    current_company VARCHAR(128) NULL,
+    current_title VARCHAR(128) NULL,
+    total_work_years INT NULL,
+    highest_education VARCHAR(64) NULL,
+    candidate_status VARCHAR(32) NOT NULL DEFAULT 'NEW',
+    created_by VARCHAR(64) NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_by VARCHAR(64) NOT NULL,
+    updated_at DATETIME NOT NULL,
+    deleted TINYINT(1) NOT NULL DEFAULT 0,
+    INDEX idx_candidate_tenant_status_deleted (tenant_id, candidate_status, deleted),
+    INDEX idx_candidate_tenant_name_deleted (tenant_id, candidate_name, deleted),
+    INDEX idx_candidate_tenant_phone_deleted (tenant_id, phone, deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Candidate';

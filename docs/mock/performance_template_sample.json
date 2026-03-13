@@ -1,0 +1,13 @@
+{
+  "templateName": "研发绩效模板",
+  "templateVersion": "v1.0.0",
+  "description": "适用于研发岗位季度绩效评估，规则评分 + AI总结 + 人工复核。",
+  "scoringConfig": {
+    "metricWeight": 0.35,
+    "kpiWeight": 0.3,
+    "attendanceWeight": 0.15,
+    "supervisorWeight": 0.2
+  },
+  "active": true
+}
+

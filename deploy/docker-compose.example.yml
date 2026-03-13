@@ -1,0 +1,74 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: recruitment-mysql
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: recruitment_system
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  recruitment-backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: recruitment-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/recruitment_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      AI_GATEWAY_BASE_URL: https://your-ai-gateway.example.com/v1/chat/completions
+      AI_GATEWAY_API_KEY: ${AI_GATEWAY_API_KEY:-}
+      AI_RESUME_SCREENING_BASE_URL: https://your-ai-gateway.example.com/v1/chat/completions
+      AI_RESUME_SCREENING_API_KEY: ${AI_RESUME_SCREENING_API_KEY:-}
+      AI_INTERVIEW_QUESTION_BASE_URL: https://your-ai-gateway.example.com/v1/chat/completions
+      AI_INTERVIEW_QUESTION_API_KEY: ${AI_INTERVIEW_QUESTION_API_KEY:-}
+      AI_INTERVIEW_EVAL_BASE_URL: https://your-ai-gateway.example.com/v1/chat/completions
+      AI_INTERVIEW_EVAL_API_KEY: ${AI_INTERVIEW_EVAL_API_KEY:-}
+      AI_EXAM_PAPER_BASE_URL: https://your-ai-gateway.example.com/v1/chat/completions
+      AI_EXAM_PAPER_API_KEY: ${AI_EXAM_PAPER_API_KEY:-}
+      AI_EXAM_SUBJECTIVE_BASE_URL: https://your-ai-gateway.example.com/v1/chat/completions
+      AI_EXAM_SUBJECTIVE_API_KEY: ${AI_EXAM_SUBJECTIVE_API_KEY:-}
+      AI_ATTENDANCE_ANALYSIS_BASE_URL: https://your-ai-gateway.example.com/v1/chat/completions
+      AI_ATTENDANCE_ANALYSIS_API_KEY: ${AI_ATTENDANCE_ANALYSIS_API_KEY:-}
+      AI_PERFORMANCE_SUMMARY_BASE_URL: https://your-ai-gateway.example.com/v1/chat/completions
+      AI_PERFORMANCE_SUMMARY_API_KEY: ${AI_PERFORMANCE_SUMMARY_API_KEY:-}
+      AI_SALARY_BAND_BASE_URL: https://your-ai-gateway.example.com/v1/chat/completions
+      AI_SALARY_BAND_API_KEY: ${AI_SALARY_BAND_API_KEY:-}
+      RESUME_PARSER_BASE_URL: https://your-resume-parser.example.com/parse
+      RESUME_PARSER_API_KEY: ${RESUME_PARSER_API_KEY:-}
+      AI_DEFAULT_MODEL: gpt-4.1-mini
+      AI_DEFAULT_TEMPERATURE: 0.2
+      AI_DEFAULT_MAX_TOKENS: 1800
+      AI_MAX_RETRIES: 2
+      JAVA_OPTS: -Xms512m -Xmx1024m
+    ports:
+      - "8080:8080"
+
+  recruitment-frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: recruitment-frontend
+    depends_on:
+      - recruitment-backend
+    ports:
+      - "80:80"
+
+volumes:
+  mysql_data:

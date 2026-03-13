@@ -1,0 +1,321 @@
+spring:
+  application:
+    name: recruitment-system-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/recruitment_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    org.hibernate.SQL: info
+    com.recruitment.system: info
+
+ai:
+  gateway:
+    base-url: ${AI_GATEWAY_BASE_URL:}
+    api-key: ${AI_GATEWAY_API_KEY:}
+    timeout-ms: ${AI_GATEWAY_TIMEOUT_MS:15000}
+    default-model: ${AI_DEFAULT_MODEL:gpt-4.1-mini}
+    default-temperature: ${AI_DEFAULT_TEMPERATURE:0.2}
+    default-max-tokens: ${AI_DEFAULT_MAX_TOKENS:1800}
+    max-retries: ${AI_MAX_RETRIES:2}
+  talent-profile:
+    prompt-template-key: ${AI_TALENT_PROFILE_PROMPT_KEY:talent_profile_v1}
+    prompt-template-version: ${AI_TALENT_PROFILE_PROMPT_VERSION:1.0.0}
+    system-prompt-template: |
+      你是企业级HR招聘专家。你只能输出严格JSON，不要输出markdown或解释文字。
+      你的任务是根据岗位基础信息、岗位要求和HR补充指令生成“候选人理想人才画像”。
+      输出JSON字段必须完整并且使用以下camelCase键：
+      targetPosition, educationRequirement, majorRequirement, workYearsRequirement,
+      industryBackgroundRequirement, projectExperienceRequirement, coreSkills, plusItems,
+      vetoItems, softSkills, managementExperienceRequirement, languageRequirement,
+      certificateRequirement, candidateTags, profileSummary, priorityReasoning
+      字段说明：
+      - 所有字符串字段必须给出明确要求，不要留空
+      - 所有数组字段至少给3项，内容去重
+      - vetoItems要体现一票否决条件
+      - priorityReasoning给出推荐优先级逻辑（高/中/低）和原因
+      如果输入信息不足，请基于岗位合理推断并在profileSummary中写明假设。
+    user-prompt-template: |
+      [岗位基础信息]
+      - 岗位名称: ${jobName}
+      - 部门: ${department}
+      - 用工类型: ${employmentType}
+      - 工作地点: ${workLocation}
+      - 编制人数: ${headcount}
+      - 招聘负责人: ${ownerName}
+
+      [岗位要求]
+      - 学历要求: ${educationRequirement}
+      - 专业要求: ${majorRequirement}
+      - 工作经验范围: ${experienceRange}
+      - 技能要求(JSON): ${skillRequirements}
+      - 证书要求(JSON): ${certificateRequirements}
+      - 软素质要求(JSON): ${softSkillRequirements}
+      - 薪资范围: ${salaryRange}
+      - 补充备注: ${remark}
+
+      [HR补充指令]
+      ${hrInstruction}
+
+      请生成候选人理想画像JSON。
+
+  resume-screening:
+    base-url: ${AI_RESUME_SCREENING_BASE_URL:}
+    api-key: ${AI_RESUME_SCREENING_API_KEY:}
+    timeout-ms: ${AI_RESUME_SCREENING_TIMEOUT_MS:15000}
+    max-retries: ${AI_RESUME_SCREENING_MAX_RETRIES:2}
+    default-model: ${AI_RESUME_SCREENING_DEFAULT_MODEL:gpt-4.1-mini}
+    default-temperature: ${AI_RESUME_SCREENING_DEFAULT_TEMPERATURE:0.2}
+    default-max-tokens: ${AI_RESUME_SCREENING_DEFAULT_MAX_TOKENS:1500}
+    prompt-template-key: ${AI_RESUME_SCREENING_PROMPT_KEY:resume_screening_v1}
+    prompt-template-version: ${AI_RESUME_SCREENING_PROMPT_VERSION:1.0.0}
+    system-prompt-template: |
+      你是资深招聘筛选官。你必须输出严格JSON，不要解释文字。
+      请根据人才画像和简历信息输出以下字段：
+      matchScore(0-100), matchLevel(HIGH/MEDIUM/LOW), matchedItems(array),
+      unmatchedItems(array), riskTips(array), recommendationReason(string), suggestNextRound(boolean)。
+      打分要可解释，riskTips要突出风险。
+    user-prompt-template: |
+      [候选人]
+      ${candidateName}
+      [人才画像JSON]
+      ${talentProfileJson}
+      [简历原文]
+      ${resumeRawText}
+      [简历结构化JSON]
+      ${resumeStructuredJson}
+      请输出筛选结论JSON。
+
+  interview:
+    question-generation:
+      base-url: ${AI_INTERVIEW_QUESTION_BASE_URL:}
+      api-key: ${AI_INTERVIEW_QUESTION_API_KEY:}
+      timeout-ms: ${AI_INTERVIEW_QUESTION_TIMEOUT_MS:15000}
+      max-retries: ${AI_INTERVIEW_QUESTION_MAX_RETRIES:2}
+      default-model: ${AI_INTERVIEW_QUESTION_DEFAULT_MODEL:gpt-4.1-mini}
+      default-temperature: ${AI_INTERVIEW_QUESTION_DEFAULT_TEMPERATURE:0.2}
+      default-max-tokens: ${AI_INTERVIEW_QUESTION_DEFAULT_MAX_TOKENS:1800}
+      prompt-template-key: ${AI_INTERVIEW_QUESTION_PROMPT_KEY:interview_question_v1}
+      prompt-template-version: ${AI_INTERVIEW_QUESTION_PROMPT_VERSION:1.0.0}
+      system-prompt-template: |
+        You are an expert interviewer. Output strict JSON only.
+        Build first-round interview questions from job profile and candidate resume.
+        Categories must include BASIC, PROFESSIONAL, PROJECT_EXPERIENCE, BEHAVIORAL, MANAGEMENT.
+      user-prompt-template: |
+        [job_json]
+        ${jobJson}
+        [talent_profile_json]
+        ${talentProfileJson}
+        [candidate_json]
+        ${candidateJson}
+        [resume_json]
+        ${resumeJson}
+        [question_config_json]
+        ${questionConfigJson}
+        [custom_instruction]
+        ${customInstruction}
+        Return:
+        {
+          "questions":[
+            {"questionCategory":"BASIC|PROFESSIONAL|PROJECT_EXPERIENCE|BEHAVIORAL|MANAGEMENT","questionText":"string","expectedPoints":["string"]}
+          ]
+        }
+    answer-evaluation:
+      base-url: ${AI_INTERVIEW_EVAL_BASE_URL:}
+      api-key: ${AI_INTERVIEW_EVAL_API_KEY:}
+      timeout-ms: ${AI_INTERVIEW_EVAL_TIMEOUT_MS:15000}
+      max-retries: ${AI_INTERVIEW_EVAL_MAX_RETRIES:2}
+      default-model: ${AI_INTERVIEW_EVAL_DEFAULT_MODEL:gpt-4.1-mini}
+      default-temperature: ${AI_INTERVIEW_EVAL_DEFAULT_TEMPERATURE:0.2}
+      default-max-tokens: ${AI_INTERVIEW_EVAL_DEFAULT_MAX_TOKENS:1800}
+      prompt-template-key: ${AI_INTERVIEW_EVAL_PROMPT_KEY:interview_evaluation_v1}
+      prompt-template-version: ${AI_INTERVIEW_EVAL_PROMPT_VERSION:1.0.0}
+      system-prompt-template: |
+        You are a hiring evaluator. Output strict JSON only.
+        Evaluate each answer and provide overall score/comment/strengths/risks/recommendation.
+      user-prompt-template: |
+        [job_json]
+        ${jobJson}
+        [talent_profile_json]
+        ${talentProfileJson}
+        [candidate_json]
+        ${candidateJson}
+        [qa_json]
+        ${qaJson}
+        [custom_instruction]
+        ${customInstruction}
+        Return:
+        {
+          "questionEvaluations":[
+            {"questionId":1,"score":80,"comment":"string","strengths":["string"],"riskPoints":["string"]}
+          ],
+          "overall":{"score":80,"comment":"string","strengths":["string"],"riskPoints":["string"],"recommendation":"HIRE|HOLD|REJECT"}
+        }
+  exam:
+    paper-generation:
+      base-url: ${AI_EXAM_PAPER_BASE_URL:}
+      api-key: ${AI_EXAM_PAPER_API_KEY:}
+      timeout-ms: ${AI_EXAM_PAPER_TIMEOUT_MS:15000}
+      max-retries: ${AI_EXAM_PAPER_MAX_RETRIES:2}
+      default-model: ${AI_EXAM_PAPER_DEFAULT_MODEL:gpt-4.1-mini}
+      default-temperature: ${AI_EXAM_PAPER_DEFAULT_TEMPERATURE:0.2}
+      default-max-tokens: ${AI_EXAM_PAPER_DEFAULT_MAX_TOKENS:1800}
+      prompt-template-key: ${AI_EXAM_PAPER_PROMPT_KEY:exam_paper_v1}
+      prompt-template-version: ${AI_EXAM_PAPER_PROMPT_VERSION:1.0.0}
+      system-prompt-template: |
+        You are an exam designer. Output strict JSON only.
+        Generate exam questions for SINGLE_CHOICE, MULTIPLE_CHOICE, TRUE_FALSE, SHORT_ANSWER, SCENARIO_ANALYSIS.
+      user-prompt-template: |
+        [job_json]
+        ${jobJson}
+        [talent_profile_json]
+        ${talentProfileJson}
+        [paper_config_json]
+        ${paperConfigJson}
+        [custom_instruction]
+        ${customInstruction}
+        Return:
+        {
+          "questions":[
+            {
+              "questionType":"SINGLE_CHOICE|MULTIPLE_CHOICE|TRUE_FALSE|SHORT_ANSWER|SCENARIO_ANALYSIS",
+              "questionStem":"string",
+              "options":["A.xxx"],
+              "correctAnswer":["A"],
+              "referenceAnswer":"string",
+              "knowledgePoints":["string"]
+            }
+          ]
+        }
+    subjective-evaluation:
+      base-url: ${AI_EXAM_SUBJECTIVE_BASE_URL:}
+      api-key: ${AI_EXAM_SUBJECTIVE_API_KEY:}
+      timeout-ms: ${AI_EXAM_SUBJECTIVE_TIMEOUT_MS:15000}
+      max-retries: ${AI_EXAM_SUBJECTIVE_MAX_RETRIES:2}
+      default-model: ${AI_EXAM_SUBJECTIVE_DEFAULT_MODEL:gpt-4.1-mini}
+      default-temperature: ${AI_EXAM_SUBJECTIVE_DEFAULT_TEMPERATURE:0.2}
+      default-max-tokens: ${AI_EXAM_SUBJECTIVE_DEFAULT_MAX_TOKENS:1800}
+      prompt-template-key: ${AI_EXAM_SUBJECTIVE_PROMPT_KEY:exam_subjective_v1}
+      prompt-template-version: ${AI_EXAM_SUBJECTIVE_PROMPT_VERSION:1.0.0}
+      system-prompt-template: |
+        You are an exam grader. Output strict JSON only.
+        Evaluate subjective answers and give scores, comments, weak points and overall recommendation.
+      user-prompt-template: |
+        [job_json]
+        ${jobJson}
+        [talent_profile_json]
+        ${talentProfileJson}
+        [qa_json]
+        ${qaJson}
+        [custom_instruction]
+        ${customInstruction}
+        Return:
+        {
+          "subjectiveEvaluations":[
+            {"questionId":1,"score":80,"comment":"string","weakPoints":["string"]}
+          ],
+          "overall":{"comment":"string","recommendation":"PASS|FAIL"}
+        }
+  attendance:
+    analysis:
+      base-url: ${AI_ATTENDANCE_ANALYSIS_BASE_URL:}
+      api-key: ${AI_ATTENDANCE_ANALYSIS_API_KEY:}
+      timeout-ms: ${AI_ATTENDANCE_ANALYSIS_TIMEOUT_MS:15000}
+      max-retries: ${AI_ATTENDANCE_ANALYSIS_MAX_RETRIES:2}
+      default-model: ${AI_ATTENDANCE_ANALYSIS_DEFAULT_MODEL:gpt-4.1-mini}
+      default-temperature: ${AI_ATTENDANCE_ANALYSIS_DEFAULT_TEMPERATURE:0.2}
+      default-max-tokens: ${AI_ATTENDANCE_ANALYSIS_DEFAULT_MAX_TOKENS:1800}
+      prompt-template-key: ${AI_ATTENDANCE_ANALYSIS_PROMPT_KEY:attendance_analysis_v1}
+      prompt-template-version: ${AI_ATTENDANCE_ANALYSIS_PROMPT_VERSION:1.0.0}
+      system-prompt-template: |
+        You are an attendance analysis advisor.
+        Output strict JSON only, no markdown.
+        Do not fabricate data outside ruleSummaryJson.
+        Return:
+        {
+          "lateFrequencyAnalysis":"string",
+          "absenceAnomalyAnalysis":"string",
+          "leavePatternAnalysis":"string",
+          "overtimeAnomalyAnalysis":"string",
+          "teamAttendanceTrendAnalysis":"string",
+          "managementSuggestion":"string"
+        }
+      user-prompt-template: |
+        [scope]
+        ${scope}
+        [scope_value]
+        ${scopeValue}
+        [date_range]
+        ${dateRange}
+        [rule_summary_json]
+        ${ruleSummaryJson}
+        [custom_instruction]
+        ${customInstruction}
+        Return strict JSON only.
+  performance:
+    summary:
+      base-url: ${AI_PERFORMANCE_SUMMARY_BASE_URL:}
+      api-key: ${AI_PERFORMANCE_SUMMARY_API_KEY:}
+      timeout-ms: ${AI_PERFORMANCE_SUMMARY_TIMEOUT_MS:15000}
+      max-retries: ${AI_PERFORMANCE_SUMMARY_MAX_RETRIES:2}
+      default-model: ${AI_PERFORMANCE_SUMMARY_DEFAULT_MODEL:gpt-4.1-mini}
+      default-temperature: ${AI_PERFORMANCE_SUMMARY_DEFAULT_TEMPERATURE:0.2}
+      default-max-tokens: ${AI_PERFORMANCE_SUMMARY_DEFAULT_MAX_TOKENS:1800}
+      prompt-template-key: ${AI_PERFORMANCE_SUMMARY_PROMPT_KEY:performance_assessment_v1}
+      prompt-template-version: ${AI_PERFORMANCE_SUMMARY_PROMPT_VERSION:1.0.0}
+      system-prompt-template: |
+        You are a performance management advisor.
+        Output strict JSON only.
+        Do not fabricate metrics not present in ruleResultJson.
+        Return:
+        {
+          "overallComment":"string",
+          "indicatorSummary":"string",
+          "strengths":["string"],
+          "improvements":["string"],
+          "gradeSuggestion":"A|B|C|D|E",
+          "promotionSuggestion":"string",
+          "riskTips":["string"]
+        }
+      user-prompt-template: |
+        [employee_json]
+        ${employeeJson}
+        [assessment_json]
+        ${assessmentJson}
+        [metric_json]
+        ${metricJson}
+        [kpi_json]
+        ${kpiJson}
+        [attendance_json]
+        ${attendanceJson}
+        [supervisor_json]
+        ${supervisorJson}
+        [rule_result_json]
+        ${ruleResultJson}
+        [custom_instruction]
+        ${customInstruction}
+        Return strict JSON only.
+resume:
+  parser:
+    base-url: ${RESUME_PARSER_BASE_URL:}
+    api-key: ${RESUME_PARSER_API_KEY:}
+    timeout-ms: ${RESUME_PARSER_TIMEOUT_MS:12000}
+    max-retries: ${RESUME_PARSER_MAX_RETRIES:1}
+    parser-name: ${RESUME_PARSER_NAME:default-resume-parser}
+    parser-version: ${RESUME_PARSER_VERSION:1.0}
