@@ -1,4 +1,4 @@
--- HR recruitment system demo seed data
+﻿-- HR recruitment system demo seed data
 -- Execute after Flyway migrations.
 
 SET NAMES utf8mb4;
@@ -336,7 +336,7 @@ INSERT INTO ai_interview_question (
 (18102, 1001, 18001, 2, 'PROFESSIONAL', 'Spring Boot 应用在高并发场景下如何做性能优化？', '["线程池","缓存","数据库优化","限流熔断"]', 'AI', 1, 'hr_sp_1001', '2026-03-13 11:45:00', 'hr_sp_1001', '2026-03-13 11:45:00', 0),
 (18103, 1001, 18001, 3, 'PROJECT_EXPERIENCE', '描述一次你主导的线上故障排查和恢复过程。', '["定位方法","根因分析","复盘改进"]', 'AI', 1, 'hr_sp_1001', '2026-03-13 11:45:00', 'hr_sp_1001', '2026-03-13 11:45:00', 0),
 (18104, 1001, 18001, 4, 'BEHAVIORAL', '当你与产品需求存在分歧时，通常如何推进共识？', '["沟通方式","决策依据","结果导向"]', 'AI', 1, 'hr_sp_1001', '2026-03-13 11:45:00', 'hr_sp_1001', '2026-03-13 11:45:00', 0),
-(18105, 1001, 18001, 5, 'MANAGEMENT', '如果让你带 3-5 人小组，你会如何安排迭代与质量管控？', '["分工机制","进度管理","质量保障"]', 'AI', 1, 'hr_sp_1001', '2026-03-13 11:45:00', 'hr_sp_1001', '2026-03-13 11:45:00', 0)
+(18105, 1001, 18001, 5, 'MANAGEMENT', '如果让你带3-5人小组，你会如何安排迭代与质量管控？', '["分工机制","进度管理","质量保障"]', 'AI', 1, 'hr_sp_1001', '2026-03-13 11:45:00', 'hr_sp_1001', '2026-03-13 11:45:00', 0)
 ON DUPLICATE KEY UPDATE
 question_text = VALUES(question_text),
 expected_points = VALUES(expected_points),
@@ -353,7 +353,7 @@ INSERT INTO ai_exam_paper (
     objective_total_score, subjective_total_score, total_score, pass_score, remark,
     created_by, created_at, updated_by, updated_at, deleted
 ) VALUES
-(19001, 1001, '高级Java工程师-笔试卷A', 13001, 16101, 'PUBLISHED', 5,
+(19001, 1001, '高级Java工程师笔试卷A', 13001, 16101, 'PUBLISHED', 5,
  55.00, 45.00, 100.00, 60.00, '用于技术能力基线评估',
  'hr_mgr_1001', '2026-03-13 12:00:00', 'hr_mgr_1001', '2026-03-13 12:00:00', 0)
 ON DUPLICATE KEY UPDATE
@@ -376,8 +376,8 @@ INSERT INTO ai_exam_question (
 (19101, 1001, 19001, 1, 'SINGLE_CHOICE', 'Spring Bean 默认作用域是？', '["singleton","prototype","request","session"]', '["singleton"]', NULL, '["Spring基础"]', 10.00, 'AI', 1, 'hr_mgr_1001', '2026-03-13 12:01:00', 'hr_mgr_1001', '2026-03-13 12:01:00', 0),
 (19102, 1001, 19001, 2, 'MULTIPLE_CHOICE', '下列哪些属于缓存穿透治理方案？', '["布隆过滤器","空值缓存","只扩容不优化","参数校验"]', '["布隆过滤器","空值缓存","参数校验"]', NULL, '["缓存","高并发"]', 15.00, 'AI', 1, 'hr_mgr_1001', '2026-03-13 12:01:00', 'hr_mgr_1001', '2026-03-13 12:01:00', 0),
 (19103, 1001, 19001, 3, 'TRUE_FALSE', 'MySQL InnoDB 支持事务和行级锁。', '["True","False"]', '["True"]', NULL, '["数据库"]', 10.00, 'AI', 1, 'hr_mgr_1001', '2026-03-13 12:01:00', 'hr_mgr_1001', '2026-03-13 12:01:00', 0),
-(19104, 1001, 19001, 4, 'SHORT_ANSWER', '请说明你如何设计一个幂等下单接口。', NULL, NULL, '基于业务唯一键、防重表、状态机与重试策略', '["系统设计","幂等"]', 25.00, 'AI', 1, 'hr_mgr_1001', '2026-03-13 12:01:00', 'hr_mgr_1001', '2026-03-13 12:01:00', 0),
-(19105, 1001, 19001, 5, 'SCENARIO_ANALYSIS', '某核心接口P99延迟升高，请给出排查方案与优化路径。', NULL, NULL, '先观测后定位：流量/线程池/DB/缓存/下游依赖，给出短中长期治理', '["性能优化","故障排查"]', 40.00, 'AI', 1, 'hr_mgr_1001', '2026-03-13 12:01:00', 'hr_mgr_1001', '2026-03-13 12:01:00', 0)
+(19104, 1001, 19001, 4, 'SHORT_ANSWER', '请说明你如何设计一个幂等下单接口。', NULL, NULL, '基于业务唯一键、防重表、状态机与重试策略。', '["系统设计","幂等"]', 25.00, 'AI', 1, 'hr_mgr_1001', '2026-03-13 12:01:00', 'hr_mgr_1001', '2026-03-13 12:01:00', 0),
+(19105, 1001, 19001, 5, 'SCENARIO_ANALYSIS', '某核心接口P99延迟升高，请给出排查方案与优化路径。', NULL, NULL, '先观测后定位：流量、线程池、DB/缓存/下游依赖，给出短中长期治理。', '["性能优化","故障排查"]', 40.00, 'AI', 1, 'hr_mgr_1001', '2026-03-13 12:01:00', 'hr_mgr_1001', '2026-03-13 12:01:00', 0)
 ON DUPLICATE KEY UPDATE
 question_type = VALUES(question_type),
 question_stem = VALUES(question_stem),
@@ -438,8 +438,8 @@ INSERT INTO ai_performance_template (
     id, tenant_id, template_name, template_version, description, scoring_config_json, active,
     created_by, created_at, updated_by, updated_at, deleted
 ) VALUES
-(22001, 1001, '研发绩效模板', 'v1.0.0',
- '适用于研发岗位季度绩效评估，规则评分 + AI总结 + 人工复核',
+(22001, 1001, CONVERT(0xe7a094e58f91e7bba9e69588e6a8a1e69dbf USING utf8mb4), 'v1.0.0',
+ CONVERT(0xe98082e794a8e4ba8ee7a094e58f91e5b297e4bd8de5ada3e5baa6e7bba9e69588e8af84e4bcb0efbc8ce8a784e58899e8af84e58886202b204149e680bbe7bb93202b20e4babae5b7a5e5a48de6a0b8 USING utf8mb4),
  '{"metricWeight":0.35,"kpiWeight":0.30,"attendanceWeight":0.15,"supervisorWeight":0.20}',
  1, 'hr_mgr_1001', '2026-03-13 13:30:00', 'hr_mgr_1001', '2026-03-13 13:30:00', 0)
 ON DUPLICATE KEY UPDATE
