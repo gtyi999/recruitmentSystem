@@ -13,4 +13,5 @@ WHERE tenant_id = 1001
     id = 22001
     OR template_name LIKE '鐮斿彂%'
     OR template_name LIKE '%妯℃澘%'
+    OR description LIKE '閫傜敤浜%'
   );
