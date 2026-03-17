@@ -77,7 +77,7 @@ function PerformanceAssessmentPage() {
   };
 
   useEffect(() => {
-    refreshBase().catch((error: Error) => message.error(error.message || '¼ÓÔØ¼¨Ğ§Ä£¿éÊı¾İÊ§°Ü'));
+    refreshBase().catch((error: Error) => message.error(error.message || 'åŠ è½½ç»©æ•ˆæ¨¡å—æ•°æ®å¤±è´¥'));
   }, []);
 
   useEffect(() => {
@@ -87,7 +87,7 @@ function PerformanceAssessmentPage() {
       setSupervisorReviews([]);
       return;
     }
-    refreshDetails(selectedAssessmentId).catch((error: Error) => message.error(error.message || '¼ÓÔØ¿¼ºËÏêÇéÊ§°Ü'));
+    refreshDetails(selectedAssessmentId).catch((error: Error) => message.error(error.message || 'åŠ è½½è€ƒæ ¸è¯¦æƒ…å¤±è´¥'));
   }, [selectedAssessmentId]);
 
   const onCreateTemplate = async () => {
@@ -106,11 +106,11 @@ function PerformanceAssessmentPage() {
         scoringConfig,
         active: true,
       });
-      message.success('Ä£°å´´½¨³É¹¦');
+      message.success('æ¨¡æ¿åˆ›å»ºæˆåŠŸ');
       templateForm.resetFields();
       await refreshBase();
     } catch (error) {
-      message.error((error as Error).message || 'Ä£°å´´½¨Ê§°Ü');
+      message.error((error as Error).message || 'æ¨¡æ¿åˆ›å»ºå¤±è´¥');
     }
   };
 
@@ -120,7 +120,7 @@ function PerformanceAssessmentPage() {
       const performanceData = parseTextList(values.metricsText).map((line) => {
         const parts = line.split(',').map((item) => item.trim());
         return {
-          metricName: parts[0] || 'Ö¸±êÏî',
+          metricName: parts[0] || 'æŒ‡æ ‡é¡¹',
           completionRate: Number(parts[1] || 0),
           weight: Number(parts[2] || 0),
           comment: parts[3] || '',
@@ -136,19 +136,19 @@ function PerformanceAssessmentPage() {
         templateId: values.templateId,
         performanceData,
       });
-      message.success('¿¼ºËµ¥´´½¨³É¹¦');
+      message.success('è€ƒæ ¸å•åˆ›å»ºæˆåŠŸ');
       setSelectedAssessmentId(created.id);
       assessmentForm.resetFields();
       await refreshBase();
       await refreshDetails(created.id);
     } catch (error) {
-      message.error((error as Error).message || '¿¼ºËµ¥´´½¨Ê§°Ü');
+      message.error((error as Error).message || 'è€ƒæ ¸å•åˆ›å»ºå¤±è´¥');
     }
   };
 
   const ensureAssessment = (): number | undefined => {
     if (!selectedAssessmentId) {
-      message.warning('ÇëÏÈÑ¡Ôñ¿¼ºËµ¥');
+      message.warning('è¯·å…ˆé€‰æ‹©è€ƒæ ¸å•');
       return undefined;
     }
     return selectedAssessmentId;
@@ -162,11 +162,11 @@ function PerformanceAssessmentPage() {
     try {
       const values = await kpiForm.validateFields();
       await addPerformanceKpiRecord(assessmentId, values);
-      message.success('KPI/OKR¼ÇÂ¼ÒÑ±£´æ');
+      message.success('KPI/OKRè®°å½•å·²ä¿å­˜');
       kpiForm.resetFields();
       await refreshDetails(assessmentId);
     } catch (error) {
-      message.error((error as Error).message || 'KPI/OKR±£´æÊ§°Ü');
+      message.error((error as Error).message || 'KPI/OKRä¿å­˜å¤±è´¥');
     }
   };
 
@@ -178,11 +178,11 @@ function PerformanceAssessmentPage() {
     try {
       const values = await attendanceForm.validateFields();
       await addPerformanceAttendanceLink(assessmentId, values);
-      message.success('¿¼ÇÚ¹ØÁªÒÑ±£´æ');
+      message.success('è€ƒå‹¤å…³è”å·²ä¿å­˜');
       attendanceForm.resetFields();
       await refreshDetails(assessmentId);
     } catch (error) {
-      message.error((error as Error).message || '¿¼ÇÚ¹ØÁª±£´æÊ§°Ü');
+      message.error((error as Error).message || 'è€ƒå‹¤å…³è”ä¿å­˜å¤±è´¥');
     }
   };
 
@@ -194,11 +194,11 @@ function PerformanceAssessmentPage() {
     try {
       const values = await supervisorForm.validateFields();
       await addPerformanceSupervisorReview(assessmentId, values);
-      message.success('Ö÷¹ÜÆÀ¼ÛÒÑ±£´æ');
+      message.success('ä¸»ç®¡è¯„ä»·å·²ä¿å­˜');
       supervisorForm.resetFields();
       await refreshDetails(assessmentId);
     } catch (error) {
-      message.error((error as Error).message || 'Ö÷¹ÜÆÀ¼Û±£´æÊ§°Ü');
+      message.error((error as Error).message || 'ä¸»ç®¡è¯„ä»·ä¿å­˜å¤±è´¥');
     }
   };
 
@@ -210,10 +210,10 @@ function PerformanceAssessmentPage() {
     setLoading(true);
     try {
       const data = await analyzePerformanceAssessment(assessmentId, {});
-      message.success('¹æÔòÆÀ·ÖÓëAI×Ü½áÍê³É');
+      message.success('è§„åˆ™è¯„åˆ†ä¸AIæ€»ç»“å®Œæˆ');
       setAssessments((prev) => prev.map((item) => (item.id === data.id ? data : item)));
     } catch (error) {
-      message.error((error as Error).message || '·ÖÎöÊ§°Ü');
+      message.error((error as Error).message || 'åˆ†æå¤±è´¥');
     } finally {
       setLoading(false);
     }
@@ -233,62 +233,62 @@ function PerformanceAssessmentPage() {
         improvements: parseTextList(values.improvements),
         riskTips: parseTextList(values.riskTips),
       });
-      message.success('ÈË¹¤¸´ºËÒÑ±£´æ');
+      message.success('äººå·¥å¤æ ¸å·²ä¿å­˜');
       setAssessments((prev) => prev.map((item) => (item.id === data.id ? data : item)));
     } catch (error) {
-      message.error((error as Error).message || 'ÈË¹¤¸´ºË±£´æÊ§°Ü');
+      message.error((error as Error).message || 'äººå·¥å¤æ ¸ä¿å­˜å¤±è´¥');
     }
   };
 
   return (
     <Space direction="vertical" style={{ width: '100%' }} size={16}>
-      <Card title="AIÖÇÄÜ¿¼ºË¹ÜÀí - Ä£°åÓë¿¼ºËµ¥">
+      <Card title="AIæ™ºèƒ½è€ƒæ ¸ç®¡ç† - æ¨¡æ¿ä¸è€ƒæ ¸å•">
         <Row gutter={16}>
           <Col span={12}>
             <Form form={templateForm} layout="vertical">
-              <Form.Item name="templateName" label="Ä£°åÃû³Æ" rules={[{ required: true }]}>
+              <Form.Item name="templateName" label="æ¨¡æ¿åç§°" rules={[{ required: true }]}>
                 <Input />
               </Form.Item>
-              <Form.Item name="templateVersion" label="°æ±¾" initialValue="1.0.0" rules={[{ required: true }]}>
+              <Form.Item name="templateVersion" label="ç‰ˆæœ¬" initialValue="1.0.0" rules={[{ required: true }]}>
                 <Input />
               </Form.Item>
-              <Form.Item name="description" label="ËµÃ÷">
+              <Form.Item name="description" label="è¯´æ˜">
                 <Input.TextArea rows={2} />
               </Form.Item>
               <Space>
-                <Form.Item name="metricWeight" label="¼¨Ğ§Ö¸±êÈ¨ÖØ" initialValue={0.35}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
-                <Form.Item name="kpiWeight" label="KPI/OKRÈ¨ÖØ" initialValue={0.3}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
-                <Form.Item name="attendanceWeight" label="¿¼ÇÚÈ¨ÖØ" initialValue={0.15}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
-                <Form.Item name="supervisorWeight" label="Ö÷¹ÜÆÀ¼ÛÈ¨ÖØ" initialValue={0.2}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
+                <Form.Item name="metricWeight" label="ç»©æ•ˆæŒ‡æ ‡æƒé‡" initialValue={0.35}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
+                <Form.Item name="kpiWeight" label="KPI/OKRæƒé‡" initialValue={0.3}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
+                <Form.Item name="attendanceWeight" label="è€ƒå‹¤æƒé‡" initialValue={0.15}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
+                <Form.Item name="supervisorWeight" label="ä¸»ç®¡è¯„ä»·æƒé‡" initialValue={0.2}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
               </Space>
-              <Button type="primary" onClick={onCreateTemplate}>´´½¨Ä£°å</Button>
+              <Button type="primary" onClick={onCreateTemplate}>åˆ›å»ºæ¨¡æ¿</Button>
             </Form>
           </Col>
           <Col span={12}>
             <Form form={assessmentForm} layout="vertical">
-              <Form.Item name="employeeNo" label="Ô±¹¤±àºÅ" rules={[{ required: true }]}><Input /></Form.Item>
-              <Form.Item name="employeeName" label="Ô±¹¤ĞÕÃû" rules={[{ required: true }]}><Input /></Form.Item>
-              <Form.Item name="departmentName" label="²¿ÃÅ" rules={[{ required: true }]}><Input /></Form.Item>
-              <Form.Item name="teamName" label="ÍÅ¶Ó"><Input /></Form.Item>
-              <Form.Item name="assessmentPeriod" label="¿¼ºËÖÜÆÚ" initialValue="2026-Q1" rules={[{ required: true }]}><Input /></Form.Item>
-              <Form.Item name="templateId" label="Ä£°å" rules={[{ required: true }]}>
+              <Form.Item name="employeeNo" label="å‘˜å·¥ç¼–å·" rules={[{ required: true }]}><Input /></Form.Item>
+              <Form.Item name="employeeName" label="å‘˜å·¥å§“å" rules={[{ required: true }]}><Input /></Form.Item>
+              <Form.Item name="departmentName" label="éƒ¨é—¨" rules={[{ required: true }]}><Input /></Form.Item>
+              <Form.Item name="teamName" label="å›¢é˜Ÿ"><Input /></Form.Item>
+              <Form.Item name="assessmentPeriod" label="è€ƒæ ¸å‘¨æœŸ" initialValue="2026-Q1" rules={[{ required: true }]}><Input /></Form.Item>
+              <Form.Item name="templateId" label="æ¨¡æ¿" rules={[{ required: true }]}>
                 <Select options={templates.map((item) => ({ label: `${item.templateName}(${item.templateVersion})`, value: item.id }))} />
               </Form.Item>
               <Form.Item
                 name="metricsText"
-                label="¼¨Ğ§Ö¸±ê£¨Ã¿ĞĞ£ºÖ¸±êÃû,Íê³ÉÂÊ0-1,È¨ÖØ0-1,±¸×¢£©"
+                label="ç»©æ•ˆæŒ‡æ ‡ï¼ˆæ¯è¡Œï¼šæŒ‡æ ‡å,å®Œæˆç‡0-1,æƒé‡0-1,å¤‡æ³¨ï¼‰"
                 rules={[{ required: true }]}
-                initialValue={'½»¸¶ÖÊÁ¿,0.88,0.4,ÎÈ¶¨\nÏîÄ¿ÍÆ½ø,0.83,0.35,´ï±ê\nÍÅ¶ÓĞ­×÷,0.9,0.25,Á¼ºÃ'}
+                initialValue={'äº¤ä»˜è´¨é‡,0.88,0.4,ç¨³å®š\né¡¹ç›®æ¨è¿›,0.83,0.35,è¾¾æ ‡\nå›¢é˜Ÿåä½œ,0.9,0.25,è‰¯å¥½'}
               >
                 <Input.TextArea rows={4} />
               </Form.Item>
-              <Button type="primary" onClick={onCreateAssessment}>´´½¨¿¼ºËµ¥</Button>
+              <Button type="primary" onClick={onCreateAssessment}>åˆ›å»ºè€ƒæ ¸å•</Button>
             </Form>
           </Col>
         </Row>
       </Card>
 
-      <Card title="¿¼ºËµ¥ÁĞ±í">
+      <Card title="è€ƒæ ¸å•åˆ—è¡¨">
         <Table
           rowKey="id"
           pagination={false}
@@ -296,87 +296,87 @@ function PerformanceAssessmentPage() {
           onRow={(record) => ({ onClick: () => setSelectedAssessmentId(record.id) })}
           columns={[
             { title: 'ID', dataIndex: 'id', width: 80 },
-            { title: 'Ô±¹¤', dataIndex: 'employeeName', width: 120 },
-            { title: '²¿ÃÅ', dataIndex: 'departmentName', width: 140 },
-            { title: 'ÖÜÆÚ', dataIndex: 'assessmentPeriod', width: 110 },
-            { title: 'ÆÀ·Ö', dataIndex: 'finalScore', width: 90 },
-            { title: 'µÈ¼¶', dataIndex: 'gradeSuggestion', width: 90 },
-            { title: '×´Ì¬', dataIndex: 'status', render: (v: string) => <Tag color={v === 'REVIEWED' ? 'success' : 'processing'}>{v}</Tag> },
+            { title: 'å‘˜å·¥', dataIndex: 'employeeName', width: 120 },
+            { title: 'éƒ¨é—¨', dataIndex: 'departmentName', width: 140 },
+            { title: 'å‘¨æœŸ', dataIndex: 'assessmentPeriod', width: 110 },
+            { title: 'è¯„åˆ†', dataIndex: 'finalScore', width: 90 },
+            { title: 'ç­‰çº§', dataIndex: 'gradeSuggestion', width: 90 },
+            { title: 'çŠ¶æ€', dataIndex: 'status', render: (v: string) => <Tag color={v === 'REVIEWED' ? 'success' : 'processing'}>{v}</Tag> },
           ]}
         />
       </Card>
 
-      <Card title={`¿¼ºËÊı¾İÂ¼Èë£¨µ±Ç°¿¼ºËµ¥£º${selectedAssessmentId ?? '-'}£©`}>
+      <Card title={`è€ƒæ ¸æ•°æ®å½•å…¥ï¼ˆå½“å‰è€ƒæ ¸å•ï¼š${selectedAssessmentId ?? '-'}ï¼‰`}>
         <Row gutter={16}>
           <Col span={8}>
             <Form form={kpiForm} layout="vertical">
-              <Form.Item name="objectiveType" label="ÀàĞÍ" rules={[{ required: true }]} initialValue="KPI">
+              <Form.Item name="objectiveType" label="ç±»å‹" rules={[{ required: true }]} initialValue="KPI">
                 <Select options={[{ label: 'KPI', value: 'KPI' }, { label: 'OKR', value: 'OKR' }]} />
               </Form.Item>
-              <Form.Item name="objectiveName" label="Ä¿±êÃû³Æ" rules={[{ required: true }]}><Input /></Form.Item>
+              <Form.Item name="objectiveName" label="ç›®æ ‡åç§°" rules={[{ required: true }]}><Input /></Form.Item>
               <Space>
-                <Form.Item name="targetValue" label="Ä¿±êÖµ" rules={[{ required: true }]}><InputNumber min={0} /></Form.Item>
-                <Form.Item name="actualValue" label="Êµ¼ÊÖµ" rules={[{ required: true }]}><InputNumber min={0} /></Form.Item>
-                <Form.Item name="weight" label="È¨ÖØ" rules={[{ required: true }]}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
+                <Form.Item name="targetValue" label="ç›®æ ‡å€¼" rules={[{ required: true }]}><InputNumber min={0} /></Form.Item>
+                <Form.Item name="actualValue" label="å®é™…å€¼" rules={[{ required: true }]}><InputNumber min={0} /></Form.Item>
+                <Form.Item name="weight" label="æƒé‡" rules={[{ required: true }]}><InputNumber min={0} max={1} step={0.01} /></Form.Item>
               </Space>
-              <Button onClick={onAddKpi}>±£´æKPI/OKR</Button>
+              <Button onClick={onAddKpi}>ä¿å­˜KPI/OKR</Button>
             </Form>
           </Col>
           <Col span={8}>
             <Form form={attendanceForm} layout="vertical">
-              <Form.Item name="dateFrom" label="¿ªÊ¼ÈÕÆÚ" rules={[{ required: true }]}><Input placeholder="2026-01-01" /></Form.Item>
-              <Form.Item name="dateTo" label="½áÊøÈÕÆÚ" rules={[{ required: true }]}><Input placeholder="2026-03-31" /></Form.Item>
+              <Form.Item name="dateFrom" label="å¼€å§‹æ—¥æœŸ" rules={[{ required: true }]}><Input placeholder="2026-01-01" /></Form.Item>
+              <Form.Item name="dateTo" label="ç»“æŸæ—¥æœŸ" rules={[{ required: true }]}><Input placeholder="2026-03-31" /></Form.Item>
               <Space>
-                <Form.Item name="lateCount" label="³Ùµ½´ÎÊı" initialValue={0} rules={[{ required: true }]}><InputNumber min={0} /></Form.Item>
-                <Form.Item name="absentCount" label="È±ÇÚ´ÎÊı" initialValue={0} rules={[{ required: true }]}><InputNumber min={0} /></Form.Item>
+                <Form.Item name="lateCount" label="è¿Ÿåˆ°æ¬¡æ•°" initialValue={0} rules={[{ required: true }]}><InputNumber min={0} /></Form.Item>
+                <Form.Item name="absentCount" label="ç¼ºå‹¤æ¬¡æ•°" initialValue={0} rules={[{ required: true }]}><InputNumber min={0} /></Form.Item>
               </Space>
               <Space>
-                <Form.Item name="leaveDays" label="Çë¼ÙÌìÊı" initialValue={0} rules={[{ required: true }]}><InputNumber min={0} step={0.5} /></Form.Item>
-                <Form.Item name="overtimeHours" label="¼Ó°àĞ¡Ê±" initialValue={0} rules={[{ required: true }]}><InputNumber min={0} step={0.5} /></Form.Item>
+                <Form.Item name="leaveDays" label="è¯·å‡å¤©æ•°" initialValue={0} rules={[{ required: true }]}><InputNumber min={0} step={0.5} /></Form.Item>
+                <Form.Item name="overtimeHours" label="åŠ ç­å°æ—¶" initialValue={0} rules={[{ required: true }]}><InputNumber min={0} step={0.5} /></Form.Item>
               </Space>
-              <Button onClick={onAddAttendance}>±£´æ¿¼ÇÚ¹ØÁª</Button>
+              <Button onClick={onAddAttendance}>ä¿å­˜è€ƒå‹¤å…³è”</Button>
             </Form>
           </Col>
           <Col span={8}>
             <Form form={supervisorForm} layout="vertical">
-              <Form.Item name="reviewerUserId" label="ÆÀ¼ÛÈËÕËºÅ" rules={[{ required: true }]}><Input /></Form.Item>
-              <Form.Item name="reviewerName" label="ÆÀ¼ÛÈËĞÕÃû" rules={[{ required: true }]}><Input /></Form.Item>
+              <Form.Item name="reviewerUserId" label="è¯„ä»·äººè´¦å·" rules={[{ required: true }]}><Input /></Form.Item>
+              <Form.Item name="reviewerName" label="è¯„ä»·äººå§“å" rules={[{ required: true }]}><Input /></Form.Item>
               <Space>
-                <Form.Item name="leadershipScore" label="Áìµ¼Á¦" initialValue={80} rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
-                <Form.Item name="collaborationScore" label="Ğ­×÷" initialValue={80} rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
+                <Form.Item name="leadershipScore" label="é¢†å¯¼åŠ›" initialValue={80} rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
+                <Form.Item name="collaborationScore" label="åä½œ" initialValue={80} rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
               </Space>
               <Space>
-                <Form.Item name="executionScore" label="Ö´ĞĞ" initialValue={80} rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
-                <Form.Item name="innovationScore" label="´´ĞÂ" initialValue={80} rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
+                <Form.Item name="executionScore" label="æ‰§è¡Œ" initialValue={80} rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
+                <Form.Item name="innovationScore" label="åˆ›æ–°" initialValue={80} rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
               </Space>
-              <Button onClick={onAddSupervisor}>±£´æÖ÷¹ÜÆÀ¼Û</Button>
+              <Button onClick={onAddSupervisor}>ä¿å­˜ä¸»ç®¡è¯„ä»·</Button>
             </Form>
           </Col>
         </Row>
       </Card>
 
-      <Card title="·ÖÎöÓëÈË¹¤¸´ºË" extra={<Button loading={loading} type="primary" onClick={onAnalyze}>Ö´ĞĞ¹æÔòÆÀ·Ö + AI×Ü½á</Button>}>
+      <Card title="åˆ†æä¸äººå·¥å¤æ ¸" extra={<Button loading={loading} type="primary" onClick={onAnalyze}>æ‰§è¡Œè§„åˆ™è¯„åˆ† + AIæ€»ç»“</Button>}>
         <Space direction="vertical" style={{ width: '100%' }}>
           <Row gutter={16}>
-            <Col span={6}><Tag color="blue">Ö¸±ê·Ö: {selectedAssessment?.metricScore ?? '-'}</Tag></Col>
-            <Col span={6}><Tag color="geekblue">KPI·Ö: {selectedAssessment?.kpiScore ?? '-'}</Tag></Col>
-            <Col span={6}><Tag color="orange">¿¼ÇÚ·Ö: {selectedAssessment?.attendanceScore ?? '-'}</Tag></Col>
-            <Col span={6}><Tag color="green">Ö÷¹Ü·Ö: {selectedAssessment?.supervisorScore ?? '-'}</Tag></Col>
+            <Col span={6}><Tag color="blue">æŒ‡æ ‡åˆ†: {selectedAssessment?.metricScore ?? '-'}</Tag></Col>
+            <Col span={6}><Tag color="geekblue">KPIåˆ†: {selectedAssessment?.kpiScore ?? '-'}</Tag></Col>
+            <Col span={6}><Tag color="orange">è€ƒå‹¤åˆ†: {selectedAssessment?.attendanceScore ?? '-'}</Tag></Col>
+            <Col span={6}><Tag color="green">ä¸»ç®¡åˆ†: {selectedAssessment?.supervisorScore ?? '-'}</Tag></Col>
           </Row>
           <Row gutter={16}>
-            <Col span={8}><Tag color="purple">×Ü·Ö: {selectedAssessment?.finalScore ?? '-'}</Tag></Col>
-            <Col span={8}><Tag color="magenta">½¨ÒéµÈ¼¶: {selectedAssessment?.gradeSuggestion ?? '-'}</Tag></Col>
-            <Col span={8}><Tag color="gold">×´Ì¬: {selectedAssessment?.status ?? '-'}</Tag></Col>
+            <Col span={8}><Tag color="purple">æ€»åˆ†: {selectedAssessment?.finalScore ?? '-'}</Tag></Col>
+            <Col span={8}><Tag color="magenta">å»ºè®®ç­‰çº§: {selectedAssessment?.gradeSuggestion ?? '-'}</Tag></Col>
+            <Col span={8}><Tag color="gold">çŠ¶æ€: {selectedAssessment?.status ?? '-'}</Tag></Col>
           </Row>
-          <div>¿¼ºË×ÜÆÀ£º{selectedAssessment?.overallComment || '-'}</div>
-          <div>Ö¸±êÍê³ÉÇé¿ö×Ü½á£º{selectedAssessment?.indicatorSummary || '-'}</div>
-          <div>ÓÅÊÆÏî£º{(selectedAssessment?.strengths || []).join('£»') || '-'}</div>
-          <div>´ı¸Ä½øÏî£º{(selectedAssessment?.improvements || []).join('£»') || '-'}</div>
-          <div>½úÉı/ÅàÑø½¨Òé£º{selectedAssessment?.promotionSuggestion || '-'}</div>
-          <div>·çÏÕÌáÊ¾£º{(selectedAssessment?.riskTips || []).join('£»') || '-'}</div>
+          <div>è€ƒæ ¸æ€»è¯„ï¼š{selectedAssessment?.overallComment || '-'}</div>
+          <div>æŒ‡æ ‡å®Œæˆæƒ…å†µæ€»ç»“ï¼š{selectedAssessment?.indicatorSummary || '-'}</div>
+          <div>ä¼˜åŠ¿é¡¹ï¼š{(selectedAssessment?.strengths || []).join('ï¼›') || '-'}</div>
+          <div>å¾…æ”¹è¿›é¡¹ï¼š{(selectedAssessment?.improvements || []).join('ï¼›') || '-'}</div>
+          <div>æ™‹å‡/åŸ¹å…»å»ºè®®ï¼š{selectedAssessment?.promotionSuggestion || '-'}</div>
+          <div>é£é™©æç¤ºï¼š{(selectedAssessment?.riskTips || []).join('ï¼›') || '-'}</div>
 
           <Form form={manualForm} layout="vertical">
-            <Form.Item name="manualGrade" label="ÈË¹¤µ÷ÕûµÈ¼¶">
+            <Form.Item name="manualGrade" label="äººå·¥è°ƒæ•´ç­‰çº§">
               <Select allowClear options={[
                 { label: 'A', value: 'A' },
                 { label: 'B', value: 'B' },
@@ -385,16 +385,16 @@ function PerformanceAssessmentPage() {
                 { label: 'E', value: 'E' },
               ]} />
             </Form.Item>
-            <Form.Item name="manualComment" label="ÈË¹¤¸´ºËÒâ¼û"><Input.TextArea rows={2} /></Form.Item>
-            <Form.Item name="strengths" label="ÈË¹¤ÓÅÊÆÏî£¨Ã¿ĞĞÒ»Ìõ£©"><Input.TextArea rows={2} /></Form.Item>
-            <Form.Item name="improvements" label="ÈË¹¤´ı¸Ä½øÏî£¨Ã¿ĞĞÒ»Ìõ£©"><Input.TextArea rows={2} /></Form.Item>
-            <Form.Item name="riskTips" label="ÈË¹¤·çÏÕÌáÊ¾£¨Ã¿ĞĞÒ»Ìõ£©"><Input.TextArea rows={2} /></Form.Item>
-            <Button onClick={onManualReview}>±£´æÈË¹¤¸´ºË</Button>
+            <Form.Item name="manualComment" label="äººå·¥å¤æ ¸æ„è§"><Input.TextArea rows={2} /></Form.Item>
+            <Form.Item name="strengths" label="äººå·¥ä¼˜åŠ¿é¡¹ï¼ˆæ¯è¡Œä¸€æ¡ï¼‰"><Input.TextArea rows={2} /></Form.Item>
+            <Form.Item name="improvements" label="äººå·¥å¾…æ”¹è¿›é¡¹ï¼ˆæ¯è¡Œä¸€æ¡ï¼‰"><Input.TextArea rows={2} /></Form.Item>
+            <Form.Item name="riskTips" label="äººå·¥é£é™©æç¤ºï¼ˆæ¯è¡Œä¸€æ¡ï¼‰"><Input.TextArea rows={2} /></Form.Item>
+            <Button onClick={onManualReview}>ä¿å­˜äººå·¥å¤æ ¸</Button>
           </Form>
         </Space>
       </Card>
 
-      <Card title="Â¼ÈëÃ÷Ï¸Ô¤ÀÀ">
+      <Card title="å½•å…¥æ˜ç»†é¢„è§ˆ">
         <Row gutter={16}>
           <Col span={8}>
             <Table
@@ -403,9 +403,9 @@ function PerformanceAssessmentPage() {
               pagination={false}
               dataSource={kpiRecords}
               columns={[
-                { title: 'ÀàĞÍ', dataIndex: 'objectiveType', width: 80 },
-                { title: 'Ãû³Æ', dataIndex: 'objectiveName' },
-                { title: 'Íê³ÉÂÊ', dataIndex: 'completionRate', width: 90 },
+                { title: 'ç±»å‹', dataIndex: 'objectiveType', width: 80 },
+                { title: 'åç§°', dataIndex: 'objectiveName' },
+                { title: 'å®Œæˆç‡', dataIndex: 'completionRate', width: 90 },
               ]}
             />
           </Col>
@@ -416,10 +416,10 @@ function PerformanceAssessmentPage() {
               pagination={false}
               dataSource={attendanceLinks}
               columns={[
-                { title: 'Çø¼ä', render: (_, row) => `${row.dateFrom}~${row.dateTo}` },
-                { title: '³Ùµ½', dataIndex: 'lateCount', width: 70 },
-                { title: 'È±ÇÚ', dataIndex: 'absentCount', width: 70 },
-                { title: '·ÖÊı', dataIndex: 'attendanceScore', width: 80 },
+                { title: 'åŒºé—´', render: (_, row) => `${row.dateFrom}~${row.dateTo}` },
+                { title: 'è¿Ÿåˆ°', dataIndex: 'lateCount', width: 70 },
+                { title: 'ç¼ºå‹¤', dataIndex: 'absentCount', width: 70 },
+                { title: 'åˆ†æ•°', dataIndex: 'attendanceScore', width: 80 },
               ]}
             />
           </Col>
@@ -430,8 +430,8 @@ function PerformanceAssessmentPage() {
               pagination={false}
               dataSource={supervisorReviews}
               columns={[
-                { title: 'ÆÀ¼ÛÈË', dataIndex: 'reviewerName' },
-                { title: '×Ü·Ö', dataIndex: 'overallScore', width: 80 },
+                { title: 'è¯„ä»·äºº', dataIndex: 'reviewerName' },
+                { title: 'æ€»åˆ†', dataIndex: 'overallScore', width: 80 },
               ]}
             />
           </Col>
