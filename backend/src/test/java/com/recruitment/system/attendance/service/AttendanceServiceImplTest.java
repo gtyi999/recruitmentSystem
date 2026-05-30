@@ -4,11 +4,15 @@ import com.recruitment.system.attendance.adapter.AiAttendanceAnalysisAdapter;
 import com.recruitment.system.attendance.adapter.AiAttendanceAnalysisResult;
 import com.recruitment.system.attendance.config.AttendanceAiProperties;
 import com.recruitment.system.attendance.dto.AttendanceAnalysisRequest;
+import com.recruitment.system.attendance.dto.AttendanceClockRecordSaveRequest;
 import com.recruitment.system.attendance.entity.AttendanceAnalysisEntity;
+import com.recruitment.system.attendance.entity.AttendanceClockRecordEntity;
 import com.recruitment.system.attendance.entity.AttendanceRecordEntity;
 import com.recruitment.system.attendance.entity.EmployeeEntity;
 import com.recruitment.system.attendance.enums.AttendanceAnalysisScopeEnum;
 import com.recruitment.system.attendance.enums.AttendanceAnalysisStatusEnum;
+import com.recruitment.system.attendance.enums.AttendanceClockSourceEnum;
+import com.recruitment.system.attendance.enums.AttendanceClockTypeEnum;
 import com.recruitment.system.attendance.enums.AttendanceErrorCode;
 import com.recruitment.system.attendance.enums.AttendanceStatusEnum;
 import com.recruitment.system.common.exception.BusinessException;
@@ -33,10 +37,12 @@ import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -75,6 +81,96 @@ class AttendanceServiceImplTest {
 
     @InjectMocks
     private AttendanceServiceImpl attendanceService;
+
+    @Test
+    void shouldCreateClockRecord() {
+        EmployeeEntity employee = employee(1L, "Alice");
+        AttendanceClockRecordSaveRequest request = clockRequest(1L, AttendanceClockTypeEnum.IN);
+
+        when(supportService.requiredTenantId()).thenReturn(1001L);
+        when(supportService.getEmployeeOrThrow(1001L, 1L)).thenReturn(employee);
+        when(clockRepository.save(any(AttendanceClockRecordEntity.class))).thenAnswer(invocation -> {
+            AttendanceClockRecordEntity entity = invocation.getArgument(0);
+            entity.setId(10L);
+            return entity;
+        });
+
+        var result = attendanceService.createClock(request);
+
+        Assertions.assertEquals(10L, result.getId());
+        Assertions.assertEquals(1L, result.getEmployeeId());
+        Assertions.assertEquals("Alice", result.getEmployeeName());
+        Assertions.assertEquals("IN", result.getClockType());
+        Assertions.assertEquals("APP", result.getClockSource());
+        Assertions.assertEquals("web-01", result.getDeviceId());
+    }
+
+    @Test
+    void shouldUpdateClockRecord() {
+        EmployeeEntity employee = employee(1L, "Alice");
+        AttendanceClockRecordEntity entity = clockEntity(10L, 1L, AttendanceClockTypeEnum.IN);
+        AttendanceClockRecordSaveRequest request = clockRequest(1L, AttendanceClockTypeEnum.OUT);
+        request.setDeviceId("device-02");
+
+        when(supportService.requiredTenantId()).thenReturn(1001L);
+        when(supportService.getEmployeeOrThrow(1001L, 1L)).thenReturn(employee);
+        when(supportService.getClockOrThrow(1001L, 10L)).thenReturn(entity);
+        when(clockRepository.save(any(AttendanceClockRecordEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = attendanceService.updateClock(10L, request);
+
+        Assertions.assertEquals("OUT", result.getClockType());
+        Assertions.assertEquals("device-02", result.getDeviceId());
+        verify(clockRepository).save(entity);
+    }
+
+    @Test
+    void shouldGetClockRecord() {
+        EmployeeEntity employee = employee(1L, "Alice");
+        AttendanceClockRecordEntity entity = clockEntity(10L, 1L, AttendanceClockTypeEnum.IN);
+
+        when(supportService.requiredTenantId()).thenReturn(1001L);
+        when(supportService.getClockOrThrow(1001L, 10L)).thenReturn(entity);
+        when(employeeRepository.findByTenantIdAndIdInAndDeletedFalse(eq(1001L), any())).thenReturn(List.of(employee));
+
+        var result = attendanceService.getClock(10L);
+
+        Assertions.assertEquals(10L, result.getId());
+        Assertions.assertEquals("Alice", result.getEmployeeName());
+    }
+
+    @Test
+    void shouldListClockRecordsByEmployeeAndDateRange() {
+        EmployeeEntity employee = employee(1L, "Alice");
+        AttendanceClockRecordEntity entity = clockEntity(10L, 1L, AttendanceClockTypeEnum.IN);
+
+        when(supportService.requiredTenantId()).thenReturn(1001L);
+        when(supportService.getEmployeeOrThrow(1001L, 1L)).thenReturn(employee);
+        when(clockRepository.findByTenantIdAndEmployeeIdInAndClockTimeBetweenAndDeletedFalse(
+            eq(1001L), eq(List.of(1L)), any(), any())).thenReturn(List.of(entity));
+        when(employeeRepository.findByTenantIdAndIdInAndDeletedFalse(eq(1001L), any())).thenReturn(List.of(employee));
+
+        var result = attendanceService.listClocks(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31), 1L);
+
+        Assertions.assertEquals(1, result.size());
+        Assertions.assertEquals(10L, result.get(0).getId());
+        verify(clockRepository).findByTenantIdAndEmployeeIdInAndClockTimeBetweenAndDeletedFalse(
+            eq(1001L), eq(List.of(1L)), any(), any());
+    }
+
+    @Test
+    void shouldDeleteClockRecord() {
+        AttendanceClockRecordEntity entity = clockEntity(10L, 1L, AttendanceClockTypeEnum.IN);
+
+        when(supportService.requiredTenantId()).thenReturn(1001L);
+        when(supportService.getClockOrThrow(1001L, 10L)).thenReturn(entity);
+        when(clockRepository.save(any(AttendanceClockRecordEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        attendanceService.deleteClock(10L);
+
+        Assertions.assertTrue(entity.getDeleted());
+        verify(clockRepository).save(entity);
+    }
 
     @Test
     void shouldAnalyzeSuccess() {
@@ -192,5 +288,37 @@ class AttendanceServiceImplTest {
         verify(analysisRepository).save(captor.capture());
         Assertions.assertEquals(AttendanceAnalysisStatusEnum.FAILED, captor.getValue().getAnalysisStatus());
         Assertions.assertEquals(AttendanceErrorCode.AI_ANALYSIS_FAILED.code(), captor.getValue().getErrorCode());
+    }
+
+    private EmployeeEntity employee(Long employeeId, String employeeName) {
+        EmployeeEntity employee = new EmployeeEntity();
+        employee.setId(employeeId);
+        employee.setEmployeeNo("E" + employeeId);
+        employee.setEmployeeName(employeeName);
+        employee.setDepartmentName("Engineering");
+        employee.setTeamName("Platform");
+        return employee;
+    }
+
+    private AttendanceClockRecordSaveRequest clockRequest(Long employeeId, AttendanceClockTypeEnum clockType) {
+        AttendanceClockRecordSaveRequest request = new AttendanceClockRecordSaveRequest();
+        request.setEmployeeId(employeeId);
+        request.setClockTime(LocalDateTime.of(2026, 3, 11, 9, 0));
+        request.setClockType(clockType);
+        request.setClockSource(AttendanceClockSourceEnum.APP);
+        request.setDeviceId("web-01");
+        return request;
+    }
+
+    private AttendanceClockRecordEntity clockEntity(Long clockId, Long employeeId, AttendanceClockTypeEnum clockType) {
+        AttendanceClockRecordEntity entity = new AttendanceClockRecordEntity();
+        entity.setId(clockId);
+        entity.setEmployeeId(employeeId);
+        entity.setClockTime(LocalDateTime.of(2026, 3, 11, 9, 0));
+        entity.setClockType(clockType);
+        entity.setClockSource(AttendanceClockSourceEnum.APP);
+        entity.setDeviceId("web-01");
+        entity.setDeleted(Boolean.FALSE);
+        return entity;
     }
 }

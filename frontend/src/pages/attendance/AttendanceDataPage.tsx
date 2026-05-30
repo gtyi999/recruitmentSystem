@@ -1,4 +1,4 @@
-import { Button, Card, DatePicker, Form, Input, InputNumber, Select, Space, Table, Tabs, Tag, message } from 'antd';
+import { Button, Card, DatePicker, Form, Input, InputNumber, Modal, Select, Space, Table, Tabs, Tag, message } from 'antd';
 import dayjs, { Dayjs } from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -13,12 +13,14 @@ import {
   deleteLeave,
   deleteOvertime,
   deleteSchedule,
+  getClock,
   listAttendanceRecords,
   listClocks,
   listEmployees,
   listLeaves,
   listOvertimes,
   listSchedules,
+  updateClock,
 } from '../../api/attendance';
 import {
   AttendanceClockRecord,
@@ -38,10 +40,14 @@ function AttendanceDataPage() {
   const [overtimes, setOvertimes] = useState<AttendanceOvertimeRecord[]>([]);
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(false);
+  const [clockModalOpen, setClockModalOpen] = useState(false);
+  const [clockSaving, setClockSaving] = useState(false);
+  const [editingClock, setEditingClock] = useState<AttendanceClockRecord | null>(null);
 
   const [employeeForm] = Form.useForm();
   const [scheduleForm] = Form.useForm();
   const [clockForm] = Form.useForm();
+  const [clockEditForm] = Form.useForm();
   const [leaveForm] = Form.useForm();
   const [overtimeForm] = Form.useForm();
 
@@ -134,6 +140,51 @@ function AttendanceDataPage() {
     }
   };
 
+  const openEditClockModal = async (row: AttendanceClockRecord) => {
+    try {
+      const detail = await getClock(row.id);
+      setEditingClock(detail);
+      clockEditForm.setFieldsValue({
+        employeeId: detail.employeeId,
+        clockTime: dayjs(detail.clockTime),
+        clockType: detail.clockType,
+        clockSource: detail.clockSource,
+        deviceId: detail.deviceId,
+      });
+      setClockModalOpen(true);
+    } catch (error) {
+      message.error((error as Error).message || '加载打卡记录失败');
+    }
+  };
+
+  const closeClockModal = () => {
+    setClockModalOpen(false);
+    setEditingClock(null);
+    clockEditForm.resetFields();
+  };
+
+  const onUpdateClock = async () => {
+    if (!editingClock) return;
+    try {
+      const values = await clockEditForm.validateFields();
+      setClockSaving(true);
+      await updateClock(editingClock.id, {
+        employeeId: values.employeeId,
+        clockTime: values.clockTime.toISOString(),
+        clockType: values.clockType,
+        clockSource: values.clockSource,
+        deviceId: values.deviceId,
+      });
+      message.success('打卡记录已更新');
+      closeClockModal();
+      await loadData();
+    } catch (error) {
+      message.error((error as Error).message || '更新失败');
+    } finally {
+      setClockSaving(false);
+    }
+  };
+
   const onCreateLeave = async () => {
     try {
       const values = await leaveForm.validateFields();
@@ -184,6 +235,7 @@ function AttendanceDataPage() {
   };
 
   return (
+    <>
     <Space direction="vertical" style={{ width: '100%' }} size={16}>
       <Card title="AI智能考勤 - 数据管理" loading={loading} extra={<Space>
         <DatePicker.RangePicker
@@ -305,6 +357,7 @@ function AttendanceDataPage() {
                     <Form.Item name="clockSource" rules={[{ required: true, message: '来源必填' }]}>
                       <Select style={{ width: 110 }} options={[{ label: 'APP', value: 'APP' }, { label: 'DEVICE', value: 'DEVICE' }, { label: 'WEB', value: 'WEB' }]} />
                     </Form.Item>
+                    <Form.Item name="deviceId"><Input placeholder="设备ID" /></Form.Item>
                     <Form.Item><Button type="primary" onClick={onCreateClock}>新增打卡</Button></Form.Item>
                   </Form>
 
@@ -317,10 +370,16 @@ function AttendanceDataPage() {
                       { title: '打卡时间', dataIndex: 'clockTime', width: 200 },
                       { title: '类型', dataIndex: 'clockType', width: 100 },
                       { title: '来源', dataIndex: 'clockSource', width: 100 },
+                      { title: '设备ID', dataIndex: 'deviceId', width: 140, render: (v: string) => v || '-' },
                       {
                         title: '操作',
-                        width: 100,
-                        render: (_, row) => <Button danger type="link" onClick={async () => { await deleteClock(row.id); await loadData(); }}>删除</Button>,
+                        width: 140,
+                        render: (_, row) => (
+                          <Space>
+                            <Button type="link" onClick={() => openEditClockModal(row)}>编辑</Button>
+                            <Button danger type="link" onClick={async () => { await deleteClock(row.id); await loadData(); }}>删除</Button>
+                          </Space>
+                        ),
                       },
                     ]}
                   />
@@ -450,6 +509,33 @@ function AttendanceDataPage() {
         />
       </Card>
     </Space>
+    <Modal
+      title="编辑打卡记录"
+      open={clockModalOpen}
+      onCancel={closeClockModal}
+      onOk={onUpdateClock}
+      confirmLoading={clockSaving}
+      forceRender
+    >
+      <Form form={clockEditForm} layout="vertical">
+        <Form.Item name="employeeId" label="员工" rules={[{ required: true, message: '员工必选' }]}>
+          <Select showSearch options={employeeOptions} optionFilterProp="label" placeholder="员工" />
+        </Form.Item>
+        <Form.Item name="clockTime" label="打卡时间" rules={[{ required: true, message: '打卡时间必填' }]}>
+          <DatePicker showTime style={{ width: '100%' }} />
+        </Form.Item>
+        <Form.Item name="clockType" label="打卡类型" rules={[{ required: true, message: '打卡类型必填' }]}>
+          <Select options={[{ label: '上班', value: 'IN' }, { label: '下班', value: 'OUT' }]} />
+        </Form.Item>
+        <Form.Item name="clockSource" label="来源" rules={[{ required: true, message: '来源必填' }]}>
+          <Select options={[{ label: 'APP', value: 'APP' }, { label: 'DEVICE', value: 'DEVICE' }, { label: 'WEB', value: 'WEB' }]} />
+        </Form.Item>
+        <Form.Item name="deviceId" label="设备ID">
+          <Input />
+        </Form.Item>
+      </Form>
+    </Modal>
+    </>
   );
 }
 

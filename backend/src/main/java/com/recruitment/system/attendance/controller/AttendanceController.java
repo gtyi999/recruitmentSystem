@@ -105,6 +105,11 @@ public class AttendanceController {
         return ApiResponse.success(attendanceService.updateClock(clockId, request));
     }
 
+    @GetMapping("/clocks/{clockId}")
+    public ApiResponse<AttendanceClockRecordVO> getClock(@PathVariable Long clockId) {
+        return ApiResponse.success(attendanceService.getClock(clockId));
+    }
+
     @GetMapping("/clocks")
     public ApiResponse<List<AttendanceClockRecordVO>> listClocks(
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,

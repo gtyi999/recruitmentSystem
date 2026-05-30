@@ -68,6 +68,22 @@ export async function createClock(payload: {
   return res.data.data;
 }
 
+export async function updateClock(clockId: number, payload: {
+  employeeId: number;
+  clockTime: string;
+  clockType: 'IN' | 'OUT';
+  clockSource: 'APP' | 'DEVICE' | 'WEB';
+  deviceId?: string;
+}): Promise<AttendanceClockRecord> {
+  const res = await http.put<AttendanceApiResponse<AttendanceClockRecord>>(`/api/v1/ai/attendance/clocks/${clockId}`, payload);
+  return res.data.data;
+}
+
+export async function getClock(clockId: number): Promise<AttendanceClockRecord> {
+  const res = await http.get<AttendanceApiResponse<AttendanceClockRecord>>(`/api/v1/ai/attendance/clocks/${clockId}`);
+  return res.data.data;
+}
+
 export async function listClocks(params?: { dateFrom?: string; dateTo?: string; employeeId?: number }): Promise<AttendanceClockRecord[]> {
   const res = await http.get<AttendanceApiResponse<AttendanceClockRecord[]>>('/api/v1/ai/attendance/clocks', { params });
   return res.data.data;

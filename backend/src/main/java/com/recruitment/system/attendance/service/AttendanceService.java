@@ -43,6 +43,8 @@ public interface AttendanceService {
 
     AttendanceClockRecordVO updateClock(Long clockId, AttendanceClockRecordSaveRequest request);
 
+    AttendanceClockRecordVO getClock(Long clockId);
+
     List<AttendanceClockRecordVO> listClocks(LocalDate dateFrom, LocalDate dateTo, Long employeeId);
 
     void deleteClock(Long clockId);

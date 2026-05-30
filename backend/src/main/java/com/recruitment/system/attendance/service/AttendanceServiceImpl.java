@@ -254,6 +254,15 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     @Transactional(readOnly = true)
+    public AttendanceClockRecordVO getClock(Long clockId) {
+        Long tenantId = supportService.requiredTenantId();
+        AttendanceClockRecordEntity entity = supportService.getClockOrThrow(tenantId, clockId);
+        Map<Long, EmployeeEntity> employeeMap = loadEmployeeMap(tenantId, List.of(entity.getEmployeeId()));
+        return toClockVO(entity, employeeMap);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<AttendanceClockRecordVO> listClocks(LocalDate dateFrom, LocalDate dateTo, Long employeeId) {
         Long tenantId = supportService.requiredTenantId();
         LocalDate from = dateFrom == null ? LocalDate.now().minusDays(30) : dateFrom;
